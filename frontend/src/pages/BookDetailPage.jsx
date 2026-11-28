@@ -1,0 +1,131 @@
+import { useEffect, useState } from "react";
+import { Link, useParams } from "react-router-dom";
+import SimilarBooks from "../components/SimilarBooks.jsx";
+import { getBook } from "../api/books.js";
+
+/** Detail page for one book: cover, facts, description, reviews placeholder and similar books. */
+export default function BookDetailPage() {
+    const { id } = useParams();
+    const [book, setBook] = useState(null);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState("");
+    const [coverFailed, setCoverFailed] = useState(false);
+
+    // Load the book whenever the ID in the address changes.
+    useEffect(() => {
+        let cancelled = false;
+        setLoading(true);
+        setError("");
+        setBook(null);
+        setCoverFailed(false);
+        getBook(id)
+            .then((data) => {
+                if (!cancelled) setBook(data);
+            })
+            .catch((err) => {
+                if (cancelled) return;
+                setError(
+                    err.response && err.response.status === 404
+                        ? "This book does not exist."
+                        : "Could not load the book. Is the backend running?"
+                );
+            })
+            .finally(() => {
+                if (!cancelled) setLoading(false);
+            });
+        return () => {
+            cancelled = true;
+        };
+    }, [id]);
+
+    if (loading) {
+        return <main className="mx-auto max-w-5xl p-4 pt-16 opacity-70">Loading...</main>;
+    }
+
+    if (error || !book) {
+        return (
+            <main className="mx-auto max-w-5xl p-4 pt-16">
+                <p className="mb-4 rounded border border-red-500 p-3 text-red-500">{error}</p>
+                <Link to="/browse" className="underline">
+                    Back to browse
+                </Link>
+            </main>
+        );
+    }
+
+    const tags = book.tags ? book.tags.split(",").map((t) => t.trim()).filter(Boolean) : [];
+    const hasRating = typeof book.avgRating === "number" && book.avgRating > 0;
+    const showCover = book.coverUrl && !coverFailed;
+
+    return (
+        <main className="mx-auto max-w-5xl p-4 pt-16">
+            <Link to="/browse" className="text-sm underline">
+                ← Back to browse
+            </Link>
+
+            <div className="mt-4 flex flex-col gap-6 md:flex-row">
+                <div className="w-full shrink-0 md:w-64">
+                    {showCover ? (
+                        <img
+                            src={book.coverUrl}
+                            alt={`Cover of ${book.title}`}
+                            onError={() => setCoverFailed(true)}
+                            className="w-full rounded object-cover"
+                        />
+                    ) : (
+                        <div className="flex h-80 w-full items-center justify-center rounded bg-current/10 p-4 text-center">
+                            {book.title}
+                        </div>
+                    )}
+                </div>
+
+                <div className="flex-1">
+                    <h1 className="text-3xl font-bold">{book.title}</h1>
+                    <p className="mt-1 text-lg opacity-80">by {book.author}</p>
+
+                    <p className="mt-3 text-sm">
+                        {hasRating ? (
+                            <>
+                                ★ {book.avgRating.toFixed(2)}{" "}
+                                <span className="opacity-60">
+                                    ({book.ratingCount.toLocaleString()} ratings)
+                                </span>
+                            </>
+                        ) : (
+                            <span className="opacity-60">No ratings yet</span>
+                        )}
+                    </p>
+
+                    <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
+                        <Link
+                            to={`/browse?genre=${encodeURIComponent(book.genre)}`}
+                            className="rounded-full border border-current/40 px-3 py-1 capitalize"
+                        >
+                            {book.genre}
+                        </Link>
+                        {book.publishedYear != null && <span>Published {book.publishedYear}</span>}
+                        {book.pageCount != null && <span>{book.pageCount} pages</span>}
+                    </div>
+
+                    {tags.length > 0 && (
+                        <p className="mt-3 text-sm opacity-70">Tags: {tags.join(", ")}</p>
+                    )}
+
+                    <h2 className="mt-6 text-xl font-semibold">About this book</h2>
+                    <p className="mt-2">
+                        {book.description ? book.description : "No description available yet."}
+                    </p>
+                </div>
+            </div>
+
+            <section className="mt-10">
+                <h2 className="text-xl font-semibold">Reviews</h2>
+                <p className="mt-2 opacity-70">Reader reviews are coming soon.</p>
+            </section>
+
+            <section className="mt-10">
+                <SimilarBooks bookId={id} />
+            </section>
+        </main>
+    );
+}
