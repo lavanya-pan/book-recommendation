@@ -53,8 +53,8 @@ export default function App() {
                         onClick={closeMenu}
                         className="shrink-0 text-xl font-extrabold tracking-tight sm:text-2xl"
                     >
-                        <span className="text-red-600">BOOK</span>
-                        <span>FLIX</span>
+                        <span className="text-red-600">NOVEL</span>
+                        <span>LAIRE</span>
                     </Link>
 
                     {/* Desktop navigation */}
