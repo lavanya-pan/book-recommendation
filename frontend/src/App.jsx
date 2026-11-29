@@ -61,6 +61,7 @@ export default function App() {
                     <div className="hidden flex-1 items-center justify-center gap-1 lg:flex">
                         <Link to="/" className={navLinkClass("/")}>Home</Link>
                         <Link to="/for-you" className={navLinkClass("/for-you")}>For You</Link>
+                        <Link to="/books" className={navLinkClass("/books")}>Browse</Link>
                         <Link to="/quiz" className={navLinkClass("/quiz")}>Personality Quiz</Link>
                         <Link to="/mood-quiz" className={navLinkClass("/mood-quiz")}>Mood Quiz</Link>
 
@@ -117,7 +118,7 @@ export default function App() {
                         <div className="flex items-center gap-2 overflow-x-auto whitespace-nowrap">
                             <Link to="/" className={navLinkClass("/")} onClick={closeMenu}>Home</Link>
                             <Link to="/for-you" className={navLinkClass("/for-you")} onClick={closeMenu}>For You</Link>
-                            <Link to="/books" className={navLinkClass("/books")}>Browse</Link>
+                            <Link to="/books" className={navLinkClass("/books")} onClick={closeMenu}>Browse</Link>
                             <Link to="/quiz" className={navLinkClass("/quiz")} onClick={closeMenu}>Personality Quiz</Link>
                             <Link to="/mood-quiz" className={navLinkClass("/mood-quiz")} onClick={closeMenu}>Mood Quiz</Link>
 
