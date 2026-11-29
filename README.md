@@ -247,3 +247,5 @@ Import `postman/BookRecommendation_Person2.postman_collection.json`. Run Registe
 
 ### Tests
 Run `mvn test` from the `backend` folder.
+
+BookCard (frontend/src/components/BookCard.jsx): <BookCard book={book} /> shows cover, title, author and rating and links to /books/:id.
