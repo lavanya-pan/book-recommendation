@@ -120,12 +120,20 @@ public class DataImportService {
     }
 
     /**
-     * Reads the three CSV files and saves every new book, skipping blank titles and duplicates.
-     * Returns how many rows were read, saved and skipped.
+     * Reads the three CSV files in src/main/resources/data and saves every new book,
+     * skipping blank titles and duplicates. Returns how many rows were read, saved and skipped.
      */
     public ImportSummary importBooks() {
-        Map<Long, String> tagNames = loadTagNames();
-        Map<Long, List<TagCount>> tagsByBook = loadBookTags(tagNames);
+        return importBooks(BOOKS_FILE, TAGS_FILE, BOOK_TAGS_FILE);
+    }
+
+    /**
+     * Imports from the given classpath files. Package-private so tests can use small sample files.
+     * Returns how many rows were read, saved and skipped.
+     */
+    ImportSummary importBooks(String booksFile, String tagsFile, String bookTagsFile) {
+        Map<Long, String> tagNames = loadTagNames(tagsFile);
+        Map<Long, List<TagCount>> tagsByBook = loadBookTags(bookTagsFile, tagNames);
 
         Set<String> seen = new HashSet<>();
         for (Book existing : bookRepository.findAll()) {
@@ -140,7 +148,7 @@ public class DataImportService {
         AtomicInteger imported = new AtomicInteger();
         List<Book> batch = new ArrayList<>();
 
-        forEachRow(BOOKS_FILE, List.of("goodreads_book_id", "title", "authors"), row -> {
+        forEachRow(booksFile, List.of("goodreads_book_id", "title", "authors"), row -> {
             total.incrementAndGet();
 
             String title = truncate(row.get("title"), 255);
@@ -240,10 +248,10 @@ public class DataImportService {
         }
     }
 
-    /** Reads tags.csv into a map from tag ID to lower-case tag name. */
-    private Map<Long, String> loadTagNames() {
+    /** Reads the tags file into a map from tag ID to lower-case tag name. */
+    private Map<Long, String> loadTagNames(String tagsFile) {
         Map<Long, String> names = new HashMap<>();
-        forEachRow(TAGS_FILE, List.of("tag_id", "tag_name"), row -> {
+        forEachRow(tagsFile, List.of("tag_id", "tag_name"), row -> {
             Long id = parseLong(row.get("tag_id"));
             if (id != null) {
                 names.put(id, row.get("tag_name").toLowerCase(Locale.ROOT));
@@ -253,12 +261,12 @@ public class DataImportService {
     }
 
     /**
-     * Reads book_tags.csv into a map from goodreads_book_id to that book's useful tags.
+     * Reads the book-tags file into a map from goodreads_book_id to that book's useful tags.
      * The file links books through goodreads_book_id, not through book_id.
      */
-    private Map<Long, List<TagCount>> loadBookTags(Map<Long, String> tagNames) {
+    private Map<Long, List<TagCount>> loadBookTags(String bookTagsFile, Map<Long, String> tagNames) {
         Map<Long, List<TagCount>> result = new HashMap<>();
-        forEachRow(BOOK_TAGS_FILE, List.of("goodreads_book_id", "tag_id", "count"), row -> {
+        forEachRow(bookTagsFile, List.of("goodreads_book_id", "tag_id", "count"), row -> {
             Long bookId = parseLong(row.get("goodreads_book_id"));
             Long tagId = parseLong(row.get("tag_id"));
             if (bookId == null || tagId == null) {
