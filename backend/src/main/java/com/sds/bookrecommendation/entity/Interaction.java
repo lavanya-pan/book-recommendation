@@ -52,18 +52,28 @@ public class Interaction {
         this.type = type;
     }
 
+    /** Returns the id. */
     public Long getId() { return id; }
+    /** Sets the id. */
     public void setId(Long id) { this.id = id; }
 
+    /** Returns the user. */
     public User getUser() { return user; }
+    /** Sets the user. */
     public void setUser(User user) { this.user = user; }
 
+    /** Returns the book. */
     public Book getBook() { return book; }
+    /** Sets the book. */
     public void setBook(Book book) { this.book = book; }
 
+    /** Returns the type. */
     public InteractionType getType() { return type; }
+    /** Sets the type. */
     public void setType(InteractionType type) { this.type = type; }
 
+    /** Returns the time the record was created. */
     public LocalDateTime getCreatedAt() { return createdAt; }
+    /** Sets the time the record was created. */
     public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
 }

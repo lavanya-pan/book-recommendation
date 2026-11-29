@@ -50,13 +50,18 @@ public class QuizResponse {
         this.answers = answers;
     }
 
+    /** Returns the id. */
     public Long getId() { return id; }
 
+    /** Returns the user. */
     public User getUser() { return user; }
 
+    /** Returns the quiz type. */
     public String getQuizType() { return quizType; }
 
+    /** Returns the answers. */
     public String getAnswers() { return answers; }
 
+    /** Returns the time the record was created. */
     public LocalDateTime getCreatedAt() { return createdAt; }
 }
