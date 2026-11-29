@@ -82,7 +82,7 @@ export default function BrowsePage() {
 
     const books = result ? result.content : [];
     const totalPages = result ? result.totalPages : 0;
-    const field = "rounded border border-current/30 bg-white px-2 py-2 text-black";
+    const field = "rounded border border-current/30 bg-[var(--color-bg)] px-2 py-2 text-[var(--color-text)]";
 
     return (
         <main className="mx-auto max-w-6xl p-4 pt-16">
@@ -96,7 +96,7 @@ export default function BrowsePage() {
                     placeholder="Search by title, author or genre"
                     className={`min-w-[14rem] flex-1 px-3 ${field}`}
                 />
-                <button type="submit" className="rounded border-2 border-current px-4 py-2 font-semibold">
+                <button type="submit" className="rounded bg-[var(--color-accent)] px-4 py-2 font-semibold text-white">
                     Search
                 </button>
 

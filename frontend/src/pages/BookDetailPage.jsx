@@ -1,9 +1,11 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
+import RatingStars from "../components/RatingStars.jsx";
 import SimilarBooks from "../components/SimilarBooks.jsx";
+import BookReviews from "../components/BookReviews.jsx";
 import { getBook } from "../api/books.js";
 
-/** Detail page for one book: cover, facts, description, reviews placeholder and similar books. */
+/** Detail page for one book: facts, rating stars, reviews and similar books. */
 export default function BookDetailPage() {
     const { id } = useParams();
     const [book, setBook] = useState(null);
@@ -26,7 +28,7 @@ export default function BookDetailPage() {
                 if (cancelled) return;
                 setError(
                     err.response && err.response.status === 404
-                        ? "This book does not exist."
+                        ? "Book not found."
                         : "Could not load the book. Is the backend running?"
                 );
             })
@@ -39,15 +41,15 @@ export default function BookDetailPage() {
     }, [id]);
 
     if (loading) {
-        return <main className="mx-auto max-w-5xl p-4 pt-16 opacity-70">Loading...</main>;
+        return <main className="mx-auto max-w-5xl p-4 pt-6 opacity-70">Loading...</main>;
     }
 
     if (error || !book) {
         return (
-            <main className="mx-auto max-w-5xl p-4 pt-16">
+            <main className="mx-auto max-w-5xl p-4 pt-6">
                 <p className="mb-4 rounded border border-red-500 p-3 text-red-500">{error}</p>
-                <Link to="/browse" className="underline">
-                    Back to browse
+                <Link to="/books" className="underline">
+                    Back to Browse
                 </Link>
             </main>
         );
@@ -58,9 +60,9 @@ export default function BookDetailPage() {
     const showCover = book.coverUrl && !coverFailed;
 
     return (
-        <main className="mx-auto max-w-5xl p-4 pt-16">
-            <Link to="/browse" className="text-sm underline">
-                ← Back to browse
+        <main className="mx-auto max-w-5xl p-4 pt-6">
+            <Link to="/books" className="text-sm underline">
+                ← Back to Browse
             </Link>
 
             <div className="mt-4 flex flex-col gap-6 md:flex-row">
@@ -96,9 +98,13 @@ export default function BookDetailPage() {
                         )}
                     </p>
 
+                    <div className="mt-2">
+                        <RatingStars bookId={book.id} value={book.avgRating} />
+                    </div>
+
                     <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
                         <Link
-                            to={`/browse?genre=${encodeURIComponent(book.genre)}`}
+                            to={`/books?genre=${encodeURIComponent(book.genre)}`}
                             className="rounded-full border border-current/40 px-3 py-1 capitalize"
                         >
                             {book.genre}
@@ -119,8 +125,7 @@ export default function BookDetailPage() {
             </div>
 
             <section className="mt-10">
-                <h2 className="text-xl font-semibold">Reviews</h2>
-                <p className="mt-2 opacity-70">Reader reviews are coming soon.</p>
+                <BookReviews bookId={book.id} />
             </section>
 
             <section className="mt-10">

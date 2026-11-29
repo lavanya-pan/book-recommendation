@@ -22,3 +22,15 @@ export async function getGenres() {
     const { data } = await client.get("/books/genres");
     return data;
 }
+
+/** Fetches the reviews of one book (public). */
+export async function getReviews(bookId) {
+    const { data } = await client.get(`/books/${bookId}/reviews`);
+    return data;
+}
+
+/** Posts a review for a book. Needs a login; the server uses the logged-in user. */
+export async function postReview(bookId, text) {
+    const { data } = await client.post("/reviews", { bookId, text });
+    return data;
+}
