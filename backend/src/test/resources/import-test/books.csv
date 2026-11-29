@@ -1,0 +1,6 @@
+book_id,goodreads_book_id,title,authors,original_publication_year,image_url,average_rating,ratings_count
+1,100,"Dune, Part One",Frank Herbert,1965.0,https://example.com/dune.jpg,4.2,1000
+2,200,,Nobody,2000.0,,3.0,10
+3,300,Duplicate Check,Frank Herbert,1999.0,,4.0,50
+4,300,Duplicate Check,Frank Herbert,1999.0,,4.0,50
+5,400,Untagged Book,Some Author,,,0,0
