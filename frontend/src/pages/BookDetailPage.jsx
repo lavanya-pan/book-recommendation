@@ -4,6 +4,31 @@ import RatingStars from "../components/RatingStars.jsx";
 import SimilarBooks from "../components/SimilarBooks.jsx";
 import BookReviews from "../components/BookReviews.jsx";
 import { getBook } from "../api/books.js";
+// How many tags the fallback sentence shows. The full list is already shown under the facts.
+const SUMMARY_TAG_COUNT = 3;
+
+/** Builds a short sentence from the genre, author, year and tags, for books without a description. */
+function buildSummary(book, tags) {
+    const genre = book.genre ? book.genre.trim() : "";
+    const author = book.author ? book.author.trim() : "";
+    const article = /^[aeiou]/i.test(genre) ? "An" : "A";
+
+    let sentence = genre ? `${article} ${genre} book` : "A book";
+    if (author) {
+        sentence += ` by ${author}`;
+    }
+    if (book.publishedYear != null) {
+        const year = book.publishedYear < 0 ? `${Math.abs(book.publishedYear)} BC` : book.publishedYear;
+        sentence += `, first published in ${year}`;
+    }
+    sentence += ".";
+
+    const shownTags = tags.slice(0, SUMMARY_TAG_COUNT);
+    if (shownTags.length > 0) {
+        sentence += ` Tags: ${shownTags.join(", ")}.`;
+    }
+    return sentence;
+}
 
 /** Detail page for one book: facts, rating stars, reviews and similar books. */
 export default function BookDetailPage() {
@@ -119,7 +144,7 @@ export default function BookDetailPage() {
 
                     <h2 className="mt-6 text-xl font-semibold">About this book</h2>
                     <p className="mt-2">
-                        {book.description ? book.description : "No description available yet."}
+                        {book.description && book.description.trim() ? book.description : buildSummary(book, tags)}
                     </p>
                 </div>
             </div>
