@@ -16,6 +16,7 @@ import Wishlist from "./pages/Wishlist.jsx";
 import ReadingHistory from "./pages/ReadingHistory.jsx";
 
 import ThemeSwitcher from "./components/ThemeSwitcher.jsx";
+import Logo from "./components/Logo.jsx";
 import ProtectedRoute from "./components/ProtectedRoute.jsx";
 import { useAuth } from "./context/AuthContext.jsx";
 
@@ -53,8 +54,7 @@ export default function App() {
                         onClick={closeMenu}
                         className="shrink-0 text-xl font-extrabold tracking-tight sm:text-2xl"
                     >
-                        <span className="text-red-600">NOVEL</span>
-                        <span>LAIRE</span>
+                        <Logo size={34} showText className="gap-2" />
                     </Link>
 
                     {/* Desktop navigation */}
